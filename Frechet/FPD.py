@@ -5,7 +5,6 @@ from argparse import ArgumentParser, ArgumentDefaultsHelpFormatter
 import numpy as np
 import torch
 from scipy.linalg import sqrtm
-from scipy.misc import imread
 from torch.nn.functional import adaptive_avg_pool2d
 from Frechet.pointnet import PointNetCls
 
@@ -158,7 +157,7 @@ def calculate_activation_statistics(pointclouds, model, batch_size=100,
 
 def _compute_statistics_of_path(path, model, batch_size, dims, cuda):
     if path.endswith('.npz'):
-        f = np.load(path)
+        f = np.load(path, allow_pickle=False)
         m, s = f['m'][:], f['s'][:]
         f.close()
     else:
@@ -182,7 +181,7 @@ def calculate_fpd(pointclouds1, pointclouds2=None, statistic_save_path=None, bat
     if statistic_save_path is None:
         statistic_save_path = './Frechet/pre_statistics_all.npz'
     model = PointNetCls(k=16)
-    model.load_state_dict(torch.load(PointNet_pretrained_path))
+    model.load_state_dict(torch.load(PointNet_pretrained_path, weights_only=True))
     
     if device is not None:
         model.to(device)
@@ -192,7 +191,7 @@ def calculate_fpd(pointclouds1, pointclouds2=None, statistic_save_path=None, bat
     if pointclouds2 is not None:
         m2, s2 = calculate_activation_statistics(pointclouds2, model, batch_size, dims, device)
     else: # Load saved statistics of real pointclouds.
-        f = np.load(statistic_save_path)
+        f = np.load(statistic_save_path, allow_pickle=False)
         m2, s2 = f['m'][:], f['s'][:]
         f.close()
     

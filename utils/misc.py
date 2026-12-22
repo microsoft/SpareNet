@@ -69,7 +69,7 @@ def model_load(cfg, net_G):
     # Load pretrained model if exists
     if cfg.CONST.weights:
         logger.info("Recovering from %s ..." % (cfg.CONST.weights))
-        checkpoint = torch.load(cfg.CONST.weights)
+        checkpoint = torch.load(cfg.CONST.weights, weights_only=True)
         best_metrics = Metrics(cfg.TEST.metric_name, checkpoint["best_metrics"])
         init_epoch = checkpoint["epoch_index"]
         net_G.load_state_dict(checkpoint["net_G"])  # change into net_G!!
